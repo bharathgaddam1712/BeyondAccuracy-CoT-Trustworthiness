@@ -1,6 +1,6 @@
 # WLLFM revision tracker
 
-Updated 2026-10-22. User confirms v21 is still running. v20 is the planning snapshot, not final submission evidence. Do not alter the active server run or combine v20 and v21 tables.
+Updated 2026-10-22. The newly supplied ZIP reports v21 stopped during paraphrase preparation; this supersedes the earlier report that it was running. Live server status has not been observed. v20 remains provisional. Do not alter a live server run or combine v20 and v21 tables.
 
 ## Working paper
 
@@ -12,11 +12,11 @@ Primary question: when CoT changes accuracy, do calibration, correctness discrim
 
 | # | Work item | Status | Completion requirement |
 |---|---|---|---|
-| 1 | Corrected experiments | v20 complete; v21 running | Obtain finished v21, repair report, frozen source and logs; reconcile expected versus actual tasks |
+| 1 | Corrected experiments | v20 complete; exported v21 status stopped | Investigate the isolated repair log, finish v21, export frozen source and receipts, reconcile tasks |
 | 2 | Metrics, parsing, counts | v20 arithmetic independently checked; final audit pending | Recompute final raw metrics; adjudicate parser/reference defects globally; disclose paired masks |
 | 3 | Paraphrase fidelity | Blocked on v21 and human review | Resolve observed failure classes; review final variants; preserve signed decisions and exclusions |
 | 4 | Uncertainty and ablations | v20 available, provisional | Recompute final question-level intervals/tests, Holm families, model SD/ranges, coverage and repaired-item sensitivity |
-| 5 | Tables and figures | v20 artifact hashes checked; final outputs pending | Generate everything from one final snapshot and compare figure CSVs to final table masks |
+| 5 | Tables and figures | 23 provisional plots and LaTeX rows regenerated; final outputs pending | Generate final outputs from one repaired snapshot and compare common masks |
 | 6 | Claims | Provisional scope selected | Approve a claim ledger against final matched effects and uncertainty, including negative findings |
 | 7 | Abstract, introduction, contributions | Working draft written | Replace editorial placeholders and make abstract agree with final evidence |
 | 8 | Related work | Reorganized working draft | Verify bibliography and add focused recent relevant work before submission |
@@ -25,10 +25,10 @@ Primary question: when CoT changes accuracy, do calibration, correctness discrim
 | 11 | Bug diagnostics | Appendix outline written | Add concise correction history and final invariant checks, without historical numbers in main results |
 | 12 | Limitations | Expanded working draft written | Update fidelity, source errata, coverage, probe and compute limitations after final audit |
 | 13 | Reproducibility | Public code exists; final revision pending | Publish exact source corresponding to final manifest, prompts/configs, item IDs and artifact instructions |
-| 14 | Format and proofread | IEEE project to prepare after evidence/text review | Single blind; actual author metadata; all content <=10 pages; compile, visually inspect, cross-check every number |
+| 14 | Format and proofread | Six-page provisional IEEE PDF compiled and visually checked; final review pending | Single blind; actual author metadata; all content <=10 pages; reconcile final numbers |
 | 15 | Submit | Pending | User checks author/order/affiliations and final PDF; submit through official workshop portal |
 
-## Sequence while v21 runs
+## Sequence while v21 is repaired
 
 1. Review `manuscript_working.md` for scope and narrative. Its provisional results are planning evidence, not a final findings section.
 2. Reserve main-text space for accuracy/calibration, coverage, and one compact probe comparison. Keep trace, vote and quantization detail secondary. Do not prune studies because their outcomes are unfavorable.

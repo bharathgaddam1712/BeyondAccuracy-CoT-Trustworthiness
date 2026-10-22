@@ -1,0 +1,23 @@
+{
+  "status": "arithmetic_passed",
+  "paper_ready": false,
+  "bundle_hashes_checked": 110,
+  "responses": 175064,
+  "summary_cells_checked": 296,
+  "paired_calibration_rows_recomputed": 56,
+  "consistency_question_mode_groups_checked": 13944,
+  "trace_cells_checked": 20,
+  "errors": [],
+  "blockers": [
+    "47/200 rejected paraphrase audit rows plus one additional known rewrite failure",
+    "14/632 rejected scoring audit rows",
+    "v21 stopped during paraphrase preparation in supplied snapshot",
+    "Final source/code, human reviews, author metadata and final PDF remain pending"
+  ],
+  "limits": [
+    "Correctness/parsing flags are taken from saved response exports, not independently adjudicated",
+    "No GPU rerun performed",
+    "Probe model retraining and transfer/quantization/vote intervals not independently recomputed here",
+    "Regenerated plots are provisional writing aids, not a final evidence seal"
+  ]
+}

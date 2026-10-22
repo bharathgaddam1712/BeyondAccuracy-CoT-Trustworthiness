@@ -12,6 +12,11 @@ figures/
 *.log
 environment.lock.txt
 .wllfm-run.lock
+submission/ieee-draft/*.aux
+submission/ieee-draft/*.log
+submission/ieee-draft/*.out
+submission/ieee-draft/*.synctex.gz
+submission/ieee-draft/.latex*
 logs/
 .env
 .env.*

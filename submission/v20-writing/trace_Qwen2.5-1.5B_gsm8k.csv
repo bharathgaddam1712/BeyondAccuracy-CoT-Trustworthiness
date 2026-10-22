@@ -1,0 +1,5 @@
+mode,ece,accuracy,n_matched
+trace_empty,0.8509624999999998,0.09,200
+trace_filler,0.8625999999999999,0.075,200
+trace_structured,0.27105600000000035,0.695,200
+trace_shuffled,0.3895950000000007,0.57,200

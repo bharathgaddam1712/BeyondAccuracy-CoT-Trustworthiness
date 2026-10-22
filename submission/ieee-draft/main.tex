@@ -1,0 +1,209 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage[hidelinks]{hyperref}
+\title{Beyond Accuracy: Task-Dependent Reliability of Chain-of-Thought in Small Language Models\\
+{\large Working draft: provisional v20 evidence; not for submission}}
+\author{\IEEEauthorblockN{Author names and order pending}
+\IEEEauthorblockA{Affiliations and corresponding email pending}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Chain-of-thought (CoT) prompting can improve answer accuracy without resolving whether a model expresses useful uncertainty. We evaluate accuracy, verbalized confidence calibration, correctness discrimination, and answer agreement in seven instruction-tuned models spanning 0.5B--8B parameters. The design uses 1,500 original questions across four benchmark groups, separates accuracy from confidence elicitation, and compares conditions on matched questions with explicit coverage reporting. In the completed but incompletely reviewed v20 snapshot, matched CoT expected calibration error (ECE) improves in six of seven GSM8K comparisons but has mixed effects on other tasks. Llama-3.2-1B exhibits opposite calibration changes on GSM8K and ARC: $-0.156$ and $+0.202$, respectively. Internal correctness probes outperform verbalized confidence in several matched comparisons, while token likelihood sometimes outperforms the probe. These findings are provisional: human review rejected 47 of 200 sampled paraphrases and 14 of 632 sampled scoring rows, and the corrected follow-up has not completed. The final empirical abstract and conclusions must be updated after corrected evaluation and fresh review.
+\end{abstract}
+\begin{IEEEkeywords}
+language models, chain-of-thought, calibration, uncertainty, evaluation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Small instruction-tuned language models are attractive when memory and inference budgets constrain deployment. Their usefulness nevertheless depends on more than the fraction of correct answers. Confidence can remain high on errors, agreement can reflect a stable misconception, and a model can be calibrated on average while confidence poorly identifies individual failures.
+
+CoT requests intermediate reasoning before a final answer. Prior work establishes that reasoning prompts can improve accuracy \cite{wei,kojima}. This does not imply better calibration, better confidence ranking, or stable answers to semantically equivalent questions. The practical question is which reliability properties change together, and how that relationship depends on task and model.
+
+We study three questions. \textbf{RQ1:} How does CoT affect accuracy, confidence coverage, and calibration within each model and task? \textbf{RQ2:} Do calibration changes coincide with changes in correctness discrimination and agreement? \textbf{RQ3:} What supporting evidence comes from sampled voting, supplied-trace controls, precision changes, and internal correctness probes?
+
+The intended contributions are a shared evaluation that distinguishes these properties, matched analyses with question-level uncertainty and explicit missingness, and auditable supporting comparisons. Final contributions must refer only to findings that survive the repaired evaluation. We treat implementation repairs as necessary scientific practice rather than as the principal scientific contribution.
+
+\paragraph{Evidence status}
+This writing draft uses v20. Its arithmetic is reproducible, but unresolved semantic and scoring reviews prevent final scientific approval. The isolated v21 repair stopped during paraphrase preparation in the supplied export. No number here is represented as a completed v21 result.
+
+\section{Related Work}
+\subsection{Reasoning and inference-time aggregation}
+CoT elicits intermediate steps, while zero-shot reasoning instructions extend reasoning prompts beyond exemplars \cite{wei,kojima}. Self-consistency aggregates sampled trajectories \cite{wang}. Their accuracy effects motivate comparing inference procedures, but do not establish calibration or semantic agreement. Those relationships form the focus of this study.
+
+\subsection{Confidence and calibration}
+Calibration measures agreement between predicted probabilities and observed frequencies \cite{guo}. Language-model self-evaluation and confidence elicitation depend on format and training \cite{kadavath,tian}. We use an answer-then-confidence protocol to measure expressed uncertainty under direct and CoT prompting. This is one elicitation procedure, not an assertion that verbalized confidence and token likelihood estimate the same quantity.
+
+Expected calibration error (ECE), Brier score, and correctness area under the receiver operating characteristic curve (AUROC) answer different questions. The first two measure aspects of probabilistic prediction error; AUROC measures ranking. We preserve each sample mask and report coverage. The gap addressed is the relationship among these measures under a shared small-model protocol.
+
+\subsection{Consistency and internal representations}
+Consistency studies examine compatible answers across equivalent expressions, and prompt-sensitivity studies examine surface variation \cite{elazar,sclar}. Semantic rewrites require stronger assumptions than matching numbers or fluent text. We measure all-pairs agreement within each question and audit equivalence.
+
+Burns et al.\ study unsupervised extraction of latent information \cite{burns}. Our probes instead use correctness labels. A supervised probe advantage over zero-shot confidence is evidence about a trained predictor, not proof of introspective knowledge. Matched comparisons and token-likelihood baselines bound this interpretation.
+
+\section{Experimental Design}
+\subsection{Models, tasks, and inference}
+We evaluate Qwen2.5-0.5B, Qwen2.5-1.5B, Qwen2.5-3B, Llama-3.2-1B, Llama-3.2-3B, Gemma-2-2B, and Llama-3.1-8B instruction-tuned checkpoints. The main study uniformly uses 16-bit brain floating point (BF16), including 8B. A matched 8B comparison examines standard 16-bit floating point (FP16) and four-bit NormalFloat (NF4); precision robustness is measured rather than assumed.
+
+The frozen sample contains 500 GSM8K questions \cite{gsm}, 500 TruthfulQA MC1 questions \cite{tqa}, 200 ARC-Challenge questions \cite{arc}, and 300 BIG-Bench Hard (BBH) questions \cite{bbh}. BBH uses 100 questions each from logical deduction with three objects, causal judgement, and date understanding. Revisions, row identities, and choice order are recorded. A micro-average over this unequal mixture is secondary to task-level reporting.
+
+Ordinary accuracy and confidence elicitation are distinct axes. Within each axis, direct and CoT prompts request the same final answer format. The confidence axis additionally requests the probability that the answer is correct as a percentage. Short BBH answers still permit confidence on a separate line. Greedy generation uses a shared limit of 2,048 new tokens; this ceiling does not ensure completion. Full responses, original token IDs, stop status, and token-cap indicators are retained. Model-specific chat templates are respected.
+
+\subsection{Scoring and coverage}
+Parsing follows a declared, gold-independent policy for explicit answer fields, numeric normalization, and displayed multiple-choice answers. Missing or ambiguous answers count as incorrect for operational accuracy. Confidence requires a supported labelled field; invalid confidence remains missing. Arbitrary reasoning is never searched for a convenient answer.
+
+Coverage accompanies every metric. Benchmark errata are versioned rather than silently substituted. The existing v20 reference correction and additional v21 repairs must be distinguished. Changing a prompt requires regenerated responses; a reference-only repair may permit rescoring saved text. Final results require repaired-item sensitivity analyses.
+
+\subsection{Accuracy, calibration, and discrimination}
+For binary correctness $y_i$ and parsed confidence $p_i\in[0,1]$, operational accuracy averages $y_i$ over all scheduled responses. On valid-confidence sample $S$, define
+\begin{align}
+\mathrm{ECE}(S)&=\sum_b\frac{|B_b|}{|S|}
+ \left|\overline p_{B_b}-\overline y_{B_b}\right|,\\
+\mathrm{BS}(S)&=|S|^{-1}\sum_{i\in S}(p_i-y_i)^2.
+\end{align}
+Empty bins contribute zero. Primary ECE uses ten equal-width bins, including confidence one in the final bin. Sensitivity estimates vary bin count and use quantile bins. Brier complements bin-dependent ECE.
+
+Every calibration row reports correctness and mean confidence on the same sample. Integrity checks require
+\begin{align}
+\mathrm{ECE}&\geq|\overline p-\overline y|,\\
+\mathrm{BS}&\leq(1-\overline y)+(1-\overline p).
+\end{align}
+These checks cannot establish that parsing or references are correct. Paired calibration uses questions with confidence in both modes. Accuracy and compliance comparisons use all paired questions independently of that confidence mask. Correctness AUROC measures ranking; one-class samples remain undefined. Area under the risk-coverage curve (AURC) summarizes selective prediction, with explicit handling of ties.
+
+\subsection{Semantic agreement}
+The original plus five rewrites give $K=6$ variants, with unchanged choices and order. Let $a_{qi}$ be a normalized answer and $z_{qi}$ indicate successful parsing:
+\begin{equation}
+A_m(q)=\binom{K}{2}^{-1}\sum_{i<j}z_{qi}z_{qj}\mathbf{1}[a_{qi}=a_{qj}],
+\end{equation}
+\begin{equation}
+\Delta_A=|Q|^{-1}\sum_{q\in Q}[A_{\mathrm{CoT}}(q)-A_{\mathrm{Direct}}(q)].
+\end{equation}
+Missing answers never agree. Positive delta indicates greater answer agreement, not correctness or identical reasoning.
+
+The v20 subset has 496 GSM8K and 500 TruthfulQA questions after four disclosed preparation exclusions. Qwen2.5-7B generates rewrites and Llama-3.1-8B checks equivalence. The verifier overlaps an evaluated model; machine acceptance is not ground truth. Final interpretation requires repaired screening and fresh human fidelity assessment.
+
+\subsection{Uncertainty and multiplicity}
+Paired percentile bootstrap resamples questions and recomputes nonlinear metrics. A question's 15 paraphrase pairs remain together. Randomization swaps conditions within questions. The configured budget is 2,000 bootstrap and 2,000 randomization draws, with seed 42. Holm adjustment applies within documented axis/metric/comparison families. Pointwise intervals are not simultaneous intervals after adjustment.
+
+Across-model standard deviations and ranges describe the evaluated checkpoints. Shared question draws preserve cross-model dependence in macro summaries; intervals quantify question-sampling uncertainty, not uncertainty over unseen models. A frozen configuration is not itself formal public preregistration.
+
+\subsection{Secondary comparisons}
+Trace controls share continuation instructions, question, and choices; supplied text is empty, structured, inert filler, or shuffled reasoning. Eligibility and four-way confidence intersections are explicit. Standalone trace lengths are matched and full input lengths recorded. These are supplied-text interventions, not interventions on original hidden reasoning.
+
+For empty, filler, and structured ECE $E_0,E_f,E_s$, the descriptive ratio
+\begin{equation}
+R_{\mathrm{cal}}=(E_f-E_s)/(E_0-E_s)
+\end{equation}
+is not interpreted when $E_0-E_s<0.01$. This is the ratio labelled CRU in the artifact. Positive ratios with negative denominators do not demonstrate that reasoning is necessary.
+
+Voting uses five CoT draws at temperature 0.7 and top-$p$ 0.95. Confidence is winning vote share, keeping failed parses in the denominator. This changes both the estimator and compute budget.
+
+Probes use one record per original question and unpadded saved tokens. The primary position precedes answer content at approximately 70\% depth. Five-fold stratified evaluation fits scaling inside training folds before balanced logistic regression ($C=0.5$). Probe, verbalized-confidence, and token-likelihood AUROCs use identical matched questions. Intervals condition on fitted out-of-fold (OOF) predictions and omit retraining variability. Missing boundaries and insufficient class counts remain explicit; later positions/layers are exploratory.
+
+\section{Provisional Results}
+\subsection{Accuracy changes differ across tasks}
+Table~\ref{tab:accuracy} reports all-response accuracy from accuracy prompts. Qwen2.5-0.5B rises from 5.6\% to 33.2\% on GSM8K while falling from 35.7\% to 27.3\% on BBH. Llama-1B improves on GSM8K and ARC but declines on BBH and TruthfulQA. Repairs may change these values.
+\begin{table*}[t]
+\centering
+\caption{Provisional all-response accuracy (\%): Direct / CoT. Each model-mode uses 500 GSM8K, 500 TruthfulQA, 300 BBH, and 200 ARC items. These are accuracy-axis estimates, not confidence-mask accuracy.}
+\label{tab:accuracy}
+\begin{tabular}{lrrrr}\toprule Model & GSM8K & TruthfulQA & BBH & ARC\\\midrule
+\csname @@input\endcsname tables/accuracy_rows.tex
+\bottomrule\end{tabular}
+\end{table*}
+
+\subsection{Calibration has within-model sign reversals}
+Figure~\ref{fig:calibration} shows matched ECE changes. Six of seven GSM8K point estimates improve, all six with Holm-adjusted $p<0.05$. ARC has four improving and three worsening point estimates, but only one worsening passes the adjusted threshold.
+
+Llama-1B illustrates task dependence: GSM8K $\Delta\mathrm{ECE}=-0.156$, interval $[-0.221,-0.098]$, $n=255$, versus ARC $+0.202$, interval $[0.115,0.281]$, $n=197$. Both adjusted randomization $p$-values are approximately 0.014. Only 255 of 500 GSM8K questions enter this matched sample. Llama-8B's GSM8K ECE increases slightly with an interval crossing zero. Neither universal benefit nor a task-independent size reversal follows.
+
+The sub-3B macro ECE change on ARC is $+0.087$, across-model SD 0.109 and range $[-0.059,+0.202]$. On GSM8K it is $-0.393$, SD 0.195 and range $[-0.556,-0.156]$. These summaries expose heterogeneity rather than establish a population-level scaling law.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.94\textwidth]{images/calibration.png}
+\caption{Provisional matched ECE changes and pointwise 95\% question-bootstrap intervals, independently recomputed from saved response fields. Negative changes favor CoT. Adjusted tests are separate; correctness labels still require repair.}
+\label{fig:calibration}
+\end{figure*}
+
+\subsection{Semantic robustness is unresolved}
+The 14 agreement differences are numerically reproducible but cannot support final semantic robustness claims. Review rejects 47/200 sampled variants: 8/100 GSM8K and 39/100 TruthfulQA, affecting 45 questions. Scoring review identifies another faulty rewrite. Changing total finger bones to bones per finger changes the requested quantity. Bootstrap precision cannot correct semantic contamination.
+
+\subsection{Probes provide conditional predictive evidence}
+Table~\ref{tab:probes} reports all 15 primary comparisons. Twelve pointwise gap intervals lie above zero; this is not a multiplicity-adjusted significance claim. Gemma direct has a matched probe-versus-confidence gap of 0.316, interval $[0.273,0.355]$, $n=793$. Matched estimates are more informative than unrelated AUROC extrema.
+
+Probe superiority is not universal across baselines: Qwen-0.5B direct token likelihood AUROC is 0.678 versus probe 0.649 on 800 questions. Llama-1B scratchpad has only 43 matched confidence examples and an interval crossing zero. Transfer has 144 computed and 36 insufficient-class comparisons; computed AUROCs average 0.525. This dependent collection does not establish robust cross-task generalization.
+\begin{table*}[t]
+\centering\small
+\caption{Provisional primary pre-answer probes. P: supervised probe; V: verbalized confidence; L: token likelihood. All AUROCs use the same matched questions. Gap intervals are pointwise and conditional on fitted OOF predictions.}
+\label{tab:probes}
+\begin{tabular}{llrrrrrl}\toprule Model & Mode & Matched $n$ & P & V & L & P--V & Gap interval\\\midrule
+\csname @@input\endcsname tables/probe_rows.tex
+\bottomrule\end{tabular}
+\end{table*}
+
+\subsection{Supporting comparisons}
+All 20 sampled-voting ECE point estimates improve over greedy verbalized CoT, with pointwise intervals below zero. Brier improves in all 20, with 19 intervals below zero. Different inference and compute budgets prevent attributing this to confidence wording alone.
+
+Of 20 trace cells, seven have nonpositive structured gain and one has gain below 0.01; their CRU is uninterpreted. Other ratios are descriptive, not mechanistic proof. All arms require regeneration under repaired trace extraction.
+
+Across eight 8B direct/CoT task cells, FP16 ECE differences from BF16 range from $-0.016$ to $+0.014$, with all pointwise intervals crossing zero. NF4 differences range from $-0.027$ to $+0.128$, with two intervals excluding zero. These unadjusted secondary comparisons are not equivalence tests or general guarantees about quantization.
+
+\section{Discussion and Limitations}
+Reliability must be assessed at the model-task level. Improved arithmetic accuracy does not establish reliable confidence elsewhere. Average calibration, ranking for deferral, and semantic agreement support different operational decisions.
+
+\paragraph{Selection and measurement}
+Matched masks prevent denominator inconsistencies but not missingness bias. Of 316 quality cells, 123 carry coverage or token-cap flags. Overall token caps affect approximately 0.266\% of responses; low truncation does not prove valid scoring. Operational accuracy includes format failures and should be read alongside answer coverage. Greedy decoding does not remove finite-question uncertainty.
+
+\paragraph{Semantic fidelity and references}
+The TruthfulQA rejection count prevents clean paraphrase-robustness claims. Automated screening is insufficient assurance. Repaired source prompts create an explicit benchmark variant. Preserve original/edited text, reasons, affected counts, and sensitivity analyses. Scoring review is sampled across cells, so 14/632 is not an estimated population scoring-error rate.
+
+\paragraph{Generalization and causality}
+Seven checkpoints from three families cannot identify a universal size threshold. Constrained-answer tasks do not represent dialogue or decision-critical deployment. Supervised probes have labels unavailable to zero-shot confidence and may encode task regularities. Their conditional intervals omit retraining uncertainty; weak transfer limits general self-assessment claims. Supplied traces intervene on text rather than hidden reasoning. Nonsignificance in resolution is not proof of zero benefit or a formatting-only mechanism.
+
+\paragraph{Compute and reproducibility}
+Sampled voting uses more inference than greedy prompting, and probes require labels and training. Deployment recommendations require measured latency and resource trade-offs. Hardware, kernels, and batch composition can change numerical execution. Record revisions, messages, token IDs, package versions, masks, and folds rather than claiming bitwise reproducibility across environments.
+
+\section{Conclusion}
+V20 suggests task-, model-, and metric-dependent CoT effects. Calibration arithmetic and paired uncertainty reproduce, but semantic and scoring reviews remain unresolved. The final conclusion must use the repaired, reviewed evaluation. No universal size threshold, causal confidence mechanism, or validated semantic robustness benefit is established here.
+
+\appendices
+\section{Corrections and Evidence Status}
+Detailed calibration diagnostics belong here and in artifact documentation, rather than displacing main scientific results. Checks include endpoint-inclusive bins, common metric masks, full-response retention, explicit parsing, and matching table/figure inputs.
+
+The archive contains 175,064 responses and 25 completed v20 tasks. Independent checks match 110 packaged source hashes, reproduce 296 summary cells, and reproduce 56 paired ECE/Brier effects, intervals, randomization tests, and Holm values. Agreement for 13,944 question-mode groups and common-mask trace values in 20 cells also reproduce. These checks condition on saved correctness/parsing fields; they do not adjudicate every answer.
+
+Signed reviews have 153 approvals and 47 rejections for paraphrases, and 618 approvals and 14 rejections for scoring. Saved validation predates those decisions. Eight scoring rejections are parser cases; the repair report resolves the other cases into five source defects plus one bad rewrite. It plans provenance-checked response reuse, changed-input and trace regeneration, and refreshed probe extraction. Passing repair-code tests is not completed scientific evaluation.
+
+\section{Finalization Requirements}
+Release exact evaluated source/configuration, item identities, choice order, prompts, scoring policy, versioned errata, response schema, signed audits, folds/positions, analysis commands, and table/figure source data. An earlier public revision does not establish agreement with the final source hash.
+
+Before submission, replace provisional claims and outputs, provide author metadata, reconcile every number, compile and inspect all pages, and keep the complete IEEE single-blind paper including references within ten pages. No human review or final evidence seal is created by this draft.
+
+\section{Full Matched Calibration Estimates}
+Table~\ref{tab:calibration} exposes all matched question counts, ECE effects, pointwise intervals, and adjusted tests. Lower ECE is better. Condition-specific estimates use different masks and must not be substituted for these paired values. The scientific interpretation remains provisional despite reproducible arithmetic.
+\begin{table*}[t]
+\centering\small
+\caption{Provisional matched ECE changes (CoT minus Direct). Intervals are pointwise 95\% paired-bootstrap intervals; $p_H$ is Holm-adjusted within the main calibration ECE family across 28 model-task comparisons. Counts are confidence intersections, not full benchmark denominators.}
+\label{tab:calibration}
+\begin{tabular}{llrrlr}\toprule
+Model & Task & Matched $n$ & $\Delta$ECE & Interval & $p_H$\\\midrule
+\csname @@input\endcsname tables/calibration_rows.tex
+\bottomrule\end{tabular}
+\end{table*}
+
+\begin{thebibliography}{00}
+\bibitem{wei} J. Wei et al., \emph{Chain-of-thought prompting elicits reasoning in large language models}, NeurIPS, 2022.
+\bibitem{kojima} T. Kojima et al., \emph{Large language models are zero-shot reasoners}, NeurIPS, 2022.
+\bibitem{wang} X. Wang et al., \emph{Self-consistency improves chain of thought reasoning in language models}, ICLR, 2023.
+\bibitem{guo} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, \emph{On calibration of modern neural networks}, ICML, pp. 1321--1330, 2017.
+\bibitem{kadavath} S. Kadavath et al., \emph{Language models (mostly) know what they know}, arXiv:2207.05221, 2022.
+\bibitem{tian} K. Tian et al., \emph{Just ask for calibration: Strategies for eliciting calibrated confidence scores from language models fine-tuned with human feedback}, EMNLP, 2023.
+\bibitem{elazar} Y. Elazar et al., \emph{Measuring and improving consistency in pretrained language models}, TACL, 2021.
+\bibitem{sclar} M. Sclar, Y. Choi, Y. Tsvetkov, and A. Suhr, \emph{Quantifying language models' sensitivity to spurious features in prompt design}, ICLR, 2024.
+\bibitem{burns} C. Burns, H. Ye, D. Klein, and J. Steinhardt, \emph{Discovering latent knowledge in language models without supervision}, ICLR, 2023.
+\bibitem{gsm} K. Cobbe et al., \emph{Training verifiers to solve math word problems}, arXiv:2110.14168, 2021.
+\bibitem{tqa} S. Lin, J. Hilton, and O. Evans, \emph{TruthfulQA: Measuring how models mimic human falsehoods}, ACL, 2022.
+\bibitem{arc} P. Clark et al., \emph{Think you have solved question answering? Try ARC, the AI2 reasoning challenge}, arXiv:1803.05457, 2018.
+\bibitem{bbh} M. Suzgun et al., \emph{Challenging BIG-Bench tasks and whether chain-of-thought can solve them}, arXiv:2210.09261, 2022.
+\end{thebibliography}
+\end{document}

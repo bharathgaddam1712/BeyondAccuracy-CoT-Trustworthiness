@@ -1,6 +1,14 @@
 # WLLFM revision workspace
 
-This folder contains a working paper and its revision plan, not a submission-ready manuscript. v21 is still running; v20 is used only as provisional planning evidence. No active experiment source or result snapshot was changed to prepare these documents.
+This folder contains a working paper and revision evidence, not a submission-ready manuscript. The latest supplied ZIP reports v21 stopped during preparation; current live server state remains unknown. v20 is provisional planning evidence. No active experiment source or result snapshot was changed to prepare these documents.
+
+Start with ACCEPTANCE_READINESS.md for checklist status and NEXT_SERVER_STEPS.md for the blocked server step. The current typeset manuscript source is ieee-draft/main.tex. The earlier Markdown manuscript remains a working narrative, not the final result set.
+
+The v20-writing folder contains the regenerated provisional figures, numeric source tables, generated LaTeX rows and AUDIT_REPORT.json. Reproduce them with:
+
+    python submission/build_writing_evidence.py /path/to/extracted/writing-bundle --output submission/v20-writing
+
+This command audits saved response/scoring fields, recomputes primary calibration uncertainty, and regenerates writing aids; it does not rerun models or certify semantic fidelity. The supplied bundle must remain immutable. Dependencies are the project's scientific Python stack.
 
 - `REVISION_PLAN.md`: all 15 checklist items, dependencies, claim ledger, venue requirements, and information still required.
 - `manuscript_working.md`: rewritten introduction, contributions, related-work structure, formal methods, provisional result narrative, limitations, and reproducibility appendix.
