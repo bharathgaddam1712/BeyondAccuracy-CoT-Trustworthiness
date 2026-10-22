@@ -1,0 +1,36 @@
+{
+  "snapshot": "wllfm2026_paper_full_v20",
+  "source_hash_match": true,
+  "checked_artifact_hashes": 66,
+  "calibration_raw_rows": 21000,
+  "calibration_cells": 56,
+  "confidence_one_rows": 9753,
+  "reviews": {
+    "paraphrase_human_audit.csv": {
+      "n": 200,
+      "decisions": {
+        "yes": 153,
+        "no": 47
+      }
+    },
+    "quality/response_review.csv": {
+      "n": 632,
+      "decisions": {
+        "yes": 618,
+        "no": 14
+      }
+    }
+  },
+  "errors": [],
+  "blockers": [
+    "Canonical paper_ready flag is false or absent",
+    "Review incomplete or rejected: paraphrase_human_audit.csv",
+    "Review incomplete or rejected: quality/response_review.csv"
+  ],
+  "notes": [
+    "Metrics use stored correctness labels; this audit does not independently adjudicate every answer.",
+    "All experiment families, CI recomputation, semantic fidelity and figure interpretation need additional review.",
+    "Successful hash checks establish unchanged bytes, not scientific validity."
+  ],
+  "scope": "Independent calibration/integrity and review-status diagnostic only"
+}
