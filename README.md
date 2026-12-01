@@ -2,9 +2,9 @@
 
 Reproducible evaluation of how chain-of-thought prompting affects accuracy, confidence calibration, and paraphrase consistency across seven instruction-tuned language models (0.5B–8B parameters).
 
-**Research status:** corrected evaluation pipeline for a planned WLLFM 2026 submission. Fresh GPU results and the human paraphrase audit are pending; this repository does not claim acceptance or validated new findings.
+**Current submission path:** EACL 2027 Student Research Workshop. The core repair uses the frozen raw v20 export to rescore accuracy and confidence on CPU. See the [EACL evaluation and submission plan](submission/EACL_PLAN.md) for commands, evidence requirements, and review status.
 
-## Quick start
+## Historical full experiment launcher
 
 ```bash
 git clone https://github.com/bharathgaddam1712/BeyondAccuracy-CoT-Trustworthiness.git

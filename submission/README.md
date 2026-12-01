@@ -1,5 +1,7 @@
 # WLLFM revision workspace
 
+The current submission uses the [EACL core evaluation and submission plan](EACL_PLAN.md). The IEEE paper and v20 writing artifacts below document the earlier submission effort.
+
 This folder contains a working paper and revision evidence, not a submission-ready manuscript. The latest supplied ZIP reports v21 stopped during preparation; current live server state remains unknown. v20 is provisional planning evidence. No active experiment source or result snapshot was changed to prepare these documents.
 
 Start with ACCEPTANCE_READINESS.md for checklist status and NEXT_SERVER_STEPS.md for the blocked server step. The current typeset manuscript source is ieee-draft/main.tex. The earlier Markdown manuscript remains a working narrative, not the final result set.
